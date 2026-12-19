@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>RP War Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--panel2:#1c2940;--line:#2c3a54;--text:#edf2fa;--muted:#9eacc2;--blue:#5aa4ff;--red:#ff7373;--green:#65d6a0;--gold:#f2c66d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101a2d,#090e19 65%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 16px 14px;max-width:1050px;margin:auto}h1{font-size:25px;margin:0 0 5px}header p{color:var(--muted);margin:0}
+main{max-width:1050px;margin:auto;padding:0 14px 40px;display:grid;gap:14px}
+.card{background:rgba(21,29,48,.96);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 24px #0002}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:14px 0 8px;color:#cbd7e8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select,button{font:inherit}input,select{width:100%;background:#0d1526;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);min-width:0}
+input:focus,select:focus{outline:2px solid #5aa4ff66;border-color:var(--blue)}
+.side{border-radius:12px;padding:12px;border:1px solid var(--line);background:#101a2b}
+.side.blue{border-top:3px solid var(--blue)}.side.red{border-top:3px solid var(--red)}
+.side h3{margin:0 0 10px;font-size:16px}.side.blue h3{color:var(--blue)}.side.red h3{color:var(--red)}
+.small{font-size:12px;color:var(--muted);line-height:1.45}.muted{color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0}
+.btns{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:11px 15px;background:#315d99;color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#26354d;color:#dce7f7}button.danger{background:#6b3039}button:active{transform:translateY(1px)}
+.result{background:#0c1525;border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center}
+.roll{font-size:42px;font-weight:800;letter-spacing:1px}.result strong{display:block;font-size:18px;margin:3px 0 6px}
+.bar{height:11px;background:#26344b;border-radius:99px;overflow:hidden;display:flex;margin:8px 0}.bar span:nth-child(1){background:var(--blue)}.bar span:nth-child(2){background:var(--red)}.bar span:nth-child(3){background:#8794a9}
+.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.prob{background:#0d1526;border-radius:10px;padding:10px;text-align:center}.prob b{display:block;font-size:21px}.prob small{color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}summary{cursor:pointer;font-weight:650}
+.history{display:grid;gap:8px}.entry{background:#0d1526;padding:10px;border-radius:9px;border:1px solid var(--line);font-size:13px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:0 10px 24px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.cols3{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding-top:18px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>⚔️ RP War Calculator</h1><p>Калькулятор исходов RP-сражений · работает офлайн</p></header>
+<main>
+<section class="card">
+<h2>1. Стороны конфликта</h2>
+<div class="grid">
+<div class="side blue"><h3>🔵 Синяя сторона</h3>
+<label>Название стороны</label><input id="nameA" value="Синяя сторона">
+<label>Численность армии</label><input id="troopsA" type="number" min="0" value="10000">
+<div class="cols3">
+<div><label>Танки</label><input id="tanksA" type="number" min="0" value="0"></div>
+<div><label>БМП / БТР</label><input id="ifvA" type="number" min="0" value="0"></div>
+<div><label>Артиллерия</label><input id="artA" type="number" min="0" value="0"></div>
+<div><label>Авиация</label><input id="airA" type="number" min="0" value="0"></div>
+<div><label>Флот</label><input id="navyA" type="number" min="0" value="0"></div>
+<div><label>Качество техники (0–100)</label><input id="qualityA" type="number" min="0" max="100" value="50"></div>
+</div></div>
+<div class="side red"><h3>🔴 Красная сторона</h3>
+<label>Название стороны</label><input id="nameB" value="Красная сторона">
+<label>Численность армии</label><input id="troopsB" type="number" min="0" value="10000">
+<div class="cols3">
+<div><label>Танки</label><input id="tanksB" type="number" min="0" value="0"></div>
+<div><label>БМП / БТР</label><input id="ifvB" type="number" min="0" value="0"></div>
+<div><label>Артиллерия</label><input id="artB" type="number" min="0" value="0"></div>
+<div><label>Авиация</label><input id="airB" type="number" min="0" value="0"></div>
+<div><label>Флот</label><input id="navyB" type="number" min="0" value="0"></div>
+<div><label>Качество техники (0–100)</label><input id="qualityB" type="number" min="0" max="100" value="50"></div>
+</div></div></div>
+<p class="small">Техника учитывается через настраиваемые условные очки. Авиация и флот влияют на расчёт только если отметить их участие ниже. Это игровая абстракция, а не оценка реальной боеспособности.</p>
+<div class="grid">
+<div><label>Кто атакует?</label><select id="attacker"><option value="A">Синяя сторона</option><option value="B">Красная сторона</option></select></div>
+<div><label>Условия региона</label><select id="region"><option value="border">Конституционная граница</option><option value="inside">Бои в глубине территории</option><option value="neutral">Нейтральная / спорная территория</option></select></div>
+<div><label>Глубина обороны (число рубежей)</label><input id="depth" type="number" min="0" max="20" value="0"></div>
+<div><label>Повторный бой в серой зоне?</label><select id="grey"><option value="no">Нет</option><option value="yes">Да</option></select></div>
+</div>
+<div class="row"><label style="margin:0">Авиация участвует</label><input id="airOn" type="checkbox" style="width:22px;height:22px"></div>
+<div class="row"><label style="margin:0">Флот участвует</label><input id="navyOn" type="checkbox" style="width:22px;height:22px"></div>
+</section>
+<section class="card">
+<h2>2. Вероятности и расчёт</h2>
+<div class="probs">
+<div class="prob"><small>Успех атаки</small><b id="pAttack">30%</b></div>
+<div class="prob"><small>Успех обороны</small><b id="pDefend">35%</b></div>
+<div class="prob"><small>Ничья</small><b id="pDraw">35%</b></div>
+</div>
+<div class="bar"><span id="barA" style="width:30%"></span><span id="barD" style="width:35%"></span><span id="barN" style="width:35%"></span></div>
+<p id="explain" class="small">Базовые шансы равны правилам: атака 30%, оборона 35%, ничья 35%.</p>
+<div class="btns"><button id="roll">🎲 Бросить число 0–100</button><button class="secondary" id="recalc">Пересчитать</button></div>
+<div class="result" style="margin-top:12px"><div class="muted">Последний бросок</div><div class="roll" id="rollNum">—</div><strong id="outcome">Ожидание броска</strong><div class="small" id="outcomeText">Нажми кнопку, чтобы определить игровой результат.</div></div>
+</section>
+<section class="card">
+<h2>3. Ручные бонусы</h2>
+<p class="small">Бонусы заменяют серую вероятность, как указано в твоих правилах. Если суммарный бонус превышает ничью, он пропорционально ограничивается доступной долей ничьей.</p>
+<div class="grid">
+<div><label>Доп. бонус атакующей стороне (%)</label><input id="bonusAttack" type="number" min="0" max="100" value="0"></div>
+<div><label>Доп. бонус защищающейся стороне (%)</label><input id="bonusDefend" type="number" min="0" max="100" value="0"></div>
+<div><label>Прочие бонусы атаки (%)</label><input id="otherAttack" type="number" min="0" max="100" value="0"></div>
+<div><label>Прочие бонусы обороны (%)</label><input id="otherDefend" type="number" min="0" max="100" value="0"></div>
+</div>
+</section>
+<section class="card">
+<h2>4. История сражений</h2>
+<div class="btns"><button class="secondary" id="export">Скопировать историю</button><button class="danger" id="clear">Очистить историю</button></div>
+<div class="history" id="history"><div class="small">Пока нет результатов.</div></div>
+</section>
+<section class="card">
+<details open><summary>⚙️ Редактор правил</summary>
+<p class="small">Все значения ниже можно менять. Изменения автоматически сохраняются на этом устройстве.</p>
+<h3>Начальные вероятности (%)</h3><div class="cols3">
+<div><label>Атака</label><input id="baseAttack" type="number" min="0" max="100" value="30"></div>
+<div><label>Оборона</label><input id="baseDefend" type="number" min="0" max="100" value="35"></div>
+<div><label>Ничья</label><input id="baseDraw" type="number" min="0" max="100" value="35"></div></div>
+<h3>Региональные бонусы</h3><div class="grid">
+<div><label>Защита на конституционной границе (%)</label><input id="borderBonus" type="number" min="0" max="100" value="3"></div>
+<div><label>За каждый рубеж в глубине (%)</label><input id="depthBonus" type="number" min="0" max="100" value="3"></div>
+<div><label>Максимальный региональный бонус (%)</label><input id="regionCap" type="number" min="0" max="100" value="15"></div>
+<div><label>Максимальный бонус численности (%)</label><input id="forceCap" type="number" min="0" max="100" value="4"></div>
+</div>
+<h3>Условный вес техники (очки за единицу)</h3><div class="cols3">
+<div><label>Танк</label><input id="wTank" type="number" min="0" step=".1" value="8"></div>
+<div><label>БМП / БТР</label><input id="wIfv" type="number" min="0" step=".1" value="4"></div>
+<div><label>Артиллерия</label><input id="wArt" type="number" min="0" step=".1" value="5"></div>
+<div><label>Авиация</label><input id="wAir" type="number" min="0" step=".1" value="10"></div>
+<div><label>Флот</label><input id="wNavy" type="number" min="0" step=".1" value="10"></div>
+<div><label>Очки за 1 военнослужащего</label><input id="wTroop" type="number" min="0" step=".01" value="1"></div>
+</div>
+<h3>Влияние качества техники</h3><div class="grid">
+<div><label>Максимальная поправка качества (%)</label><input id="qualityCap" type="number" min="0" max="100" value="3"></div>
+<div><label>Множитель потерь при повторном броске (для заметки)</label><input id="lossMultiplier" type="number" min="1" step=".1" value="1.5"></div>
+</div>
+<div class="btns" style="margin-top:14px"><button class="secondary" id="defaults">Вернуть стандартные настройки</button></div>
+</details>
+</section>
+<section class="card"><h2>Как считается результат</h2>
+<p class="small">1. Базовые проценты берутся из редактора и должны в сумме составлять 100%. 2. Сравниваются условные очки сил: личный состав + техника с заданными весами. 3. Преимущество численности ограничено заданным максимумом; качество техники даёт отдельную небольшую поправку. 4. Региональный бонус получает защитник. 5. Все бонусы забираются из вероятности ничьей, чтобы итог всегда оставался равен 100%. При повторном броске в серой зоне калькулятор отмечает повышенный игровой множитель потерь, но не назначает реальные потери автоматически.</p>
+</section>
+</main><footer>Данные хранятся локально в браузере. Для переноса используй экспорт истории и сохрани копию файла.</footer>
+<script>
+const ids=['nameA','troopsA','tanksA','ifvA','artA','airA','navyA','qualityA','nameB','troopsB','tanksB','ifvB','artB','airB','navyB','qualityB','attacker','region','depth','grey','airOn','navyOn','bonusAttack','bonusDefend','otherAttack','otherDefend','baseAttack','baseDefend','baseDraw','borderBonus','depthBonus','regionCap','forceCap','wTank','wIfv','wArt','wAir','wNavy','wTroop','qualityCap','lossMultiplier'];
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), val=id=>$(id).value;
+const defaults={baseAttack:30,baseDefend:35,baseDraw:35,borderBonus:3,depthBonus:3,regionCap:15,forceCap:4,wTank:8,wIfv:4,wArt:5,wAir:10,wNavy:10,wTroop:1,qualityCap:3,lossMultiplier:1.5};
+let history=[];
+function save(){try{localStorage.setItem('rpwc_settings',JSON.stringify(Object.fromEntries(ids.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))));localStorage.setItem('rpwc_history',JSON.stringify(history))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem('rpwc_settings')||'{}');ids.forEach(id=>{if(s[id]!==undefined){if($(id).type==='checkbox')$(id).checked=s[id];else $(id).value=s[id]}});history=JSON.parse(localStorage.getItem('rpwc_history')||'[]')}catch(e){}}
+function force(side){let troop=num('troops'+side)*num('wTroop'),v=troop+num('tanks'+side)*num('wTank')+num('ifv'+side)*num('wIfv')+num('art'+side)*num('wArt');if($('airOn').checked)v+=num('air'+side)*num('wAir');if($('navyOn').checked)v+=num('navy'+side)*num('wNavy');return v}
+function calculate(){
+ let ba=num('baseAttack'),bd=num('baseDefend'),bn=num('baseDraw'),sum=ba+bd+bn;
+ if(Math.abs(sum-100)>.001||sum===0){$('explain').textContent='Ошибка: базовые вероятности должны в сумме составлять 100%. Исправь их в редакторе правил.';return null}
+ let atk=val('attacker'),def=atk==='A'?'B':'A',attForce=force(atk),defForce=force(def),ratio=attForce/Math.max(1,defForce);
+ let forceBonus=0;if(ratio>1)forceBonus=Math.min(num('forceCap'),Math.max(0,Math.log2(ratio)*2));else if(ratio<1)forceBonus=-Math.min(num('forceCap'),Math.max(0,Math.log2(1/Math.max(ratio,.0001))*2));
+ let qDiff=(num('quality'+atk)-num('quality'+def))/100*num('qualityCap');
+ let region=val('region'),regional=0;if(region==='border')regional=num('borderBonus');if(region==='inside')regional=Math.min(num('regionCap'),num('borderBonus')+num('depth')*num('depthBonus'));
+ let defBonus=regional,attBonus=0;
+ if(forceBonus+qDiff>0)attBonus+=forceBonus+qDiff;else defBonus+=Math.abs(forceBonus+qDiff);
+ if(atk==='A'){attBonus+=num('bonusAttack')+num('otherAttack');defBonus+=num('bonusDefend')+num('otherDefend')}else{attBonus+=num('bonusAttack')+num('otherAttack');defBonus+=num('bonusDefend')+num('otherDefend')}
+ let wanted=attBonus+defBonus,available=bn,scale=wanted>available&&wanted>0?available/wanted:1;
+ attBonus*=scale;defBonus*=scale;let draw=bn-attBonus-defBonus;
+ let pAtk=ba+attBonus,pDef=bd+defBonus;
+ // Regional bonus is assigned to defender's outcome; convert from attacker/defender roles to displayed attack/defense buckets.
+ let pAttack=pAtk,pDefend=pDef;
+ $('pAttack').textContent=pAttack.toFixed(1)+'%';$('pDefend').textContent=pDefend.toFixed(1)+'%';$('pDraw').textContent=draw.toFixed(1)+'%';
+ $('barA').style.width=pAttack+'%';$('barD').style.width=pDefend+'%';$('barN').style.width=draw+'%';
+ $('explain').textContent=`Условные очки: атака ${attForce.toFixed(1)}, оборона ${defForce.toFixed(1)}. Бонус региона защитнику: ${regional.toFixed(1)} п.п. Бонус превосходства и качества: ${Math.abs(forceBonus+qDiff).toFixed(1)} п.п.`;
+ return {pAttack,pDefend,draw,atk,def,attForce,defForce};
+}
+function outcomeFor(r,n){if(n<r.pAttack)return 'Успех атаки';if(n<r.pAttack+r.pDefend)return 'Успех обороны';return 'Ничья / серая зона'}
+function renderHistory(){let h=$('history');h.innerHTML=history.length?'':'<div class="small">Пока нет результатов.</div>';history.slice().reverse().forEach(x=>{let d=document.createElement('div');d.className='entry';d.textContent=`${x.date} · ${x.a} против ${x.b} · бросок ${x.roll} · ${x.outcome}`+(x.grey?' · повторный бой, множитель потерь ×'+x.mult:'');h.appendChild(d)})}
+function roll(){let r=calculate();if(!r)return;let n=Math.floor(Math.random()*101),out=outcomeFor(r,n),attName=val('name'+r.atk),defName=val('name'+r.def),attWins=out==='Успех атаки',defWins=out==='Успех обороны';$('rollNum').textContent=n;$('outcome').textContent=out;$('outcomeText').textContent=attWins?`${attName} получает игровой успех и захватывает территорию.`:defWins?`${defName} успешно удерживает территорию.`:'Регион становится серой зоной до следующего броска.';let grey=val('grey')==='yes';history.push({date:new Date().toLocaleString('ru-RU'),a:val('nameA'),b:val('nameB'),roll:n,outcome:out,grey,mult:num('lossMultiplier')});save();renderHistory()}
+ids.forEach(id=>$(id).addEventListener('input',()=>{calculate();save()}));
+$('roll').onclick=roll;$('recalc').onclick=()=>calculate();
+$('clear').onclick=()=>{if(confirm('Очистить всю историю сражений?')){history=[];save();renderHistory()}};
+$('export').onclick=async()=>{let t=history.map(x=>`${x.date} | ${x.a} vs ${x.b} | ${x.roll} | ${x.outcome}${x.grey?' | повторный бой ×'+x.mult:''}`).join('\n')||'История пуста';try{await navigator.clipboard.writeText(t);$('export').textContent='Скопировано!';setTimeout(()=>$('export').textContent='Скопировать историю',1600)}catch(e){prompt('Скопируй историю:',t)}};
+$('defaults').onclick=()=>{Object.entries(defaults).forEach(([k,v])=>$(k).value=v);calculate();save()};
+load();calculate();renderHistory();
+</script></body></html>
